@@ -1,21 +1,27 @@
-export type ItemSearchResult = {
-    row_id: number;
-    fields: {
-        Name: string;
-    };
-};
+import { API_URL } from "$lib/config/constants";
 
-export async function searchItems(query: string):Promise<ItemSearchResult[]> {
+export interface ItemSearchResult {
+
+    id: number;
+
+    name: string;
+
+}
+
+export async function searchItems(searchTerm: string) {
+
     const response = await fetch(
-        `https://v2.xivapi.com/api/search?sheets=Item&query=Name~"${encodeURIComponent(query)}"&fields=Name`
+
+        `${API_URL}/api/items/search?query=${encodeURIComponent(searchTerm)}`
+
     );
 
-    if(!response.ok) {
-        throw new Error('Failed to find item');
+    if (!response.ok) {
+
+        throw new Error("Failed to search items");
+
     }
 
-    const data = await response.json();
+    return response.json() as Promise<ItemSearchResult[]>;
 
-    
-    return data.results ?? [];   
 }
