@@ -120,13 +120,13 @@
                     {#each itemResults as item }
                         <button class="block w-full px-4 py-2 text-left hover:bg-stone-100"
                             onclick={() => {
-                                itemID = String(item.row_id);
-                                itemSearch = item.fields.Name;
+                                itemID = String(item.id);
+                                itemSearch = item.name;
                                 itemResults = [];
                                 loadMarketData();
                             }}
                             >
-                            {item.fields.Name}
+                            {item.name}
                             </button>
                     {/each}
                 </div>
