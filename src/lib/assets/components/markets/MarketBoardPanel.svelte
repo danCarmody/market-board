@@ -1,7 +1,7 @@
 <script lang="ts">
     import {onMount} from 'svelte';
     import {getMarketListings} from '$lib/api/universalis';
-    import {searchItems, type ItemSearchResult} from '$lib/api/xivapi';
+    import {searchItems, type ItemSearchResult} from '$lib/api/itemSearchApi';
 
     type MarketListing = {
         quality: 'HQ' | 'NQ';

@@ -8,7 +8,7 @@ export interface ItemSearchResult {
 
 }
 
-export async function searchItems(searchTerm: string) {
+export async function searchItems(searchTerm: string):Promise<ItemSearchResult[]> {
 
     const response = await fetch(
 
@@ -22,6 +22,6 @@ export async function searchItems(searchTerm: string) {
 
     }
 
-    return response.json() as Promise<ItemSearchResult[]>;
+    return response.json();
 
 }
