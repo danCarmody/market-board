@@ -2,6 +2,7 @@
     import {onMount} from 'svelte';
     import {getMarketListings} from '$lib/api/universalis';
     import {searchItems, type ItemSearchResult} from '$lib/api/itemSearchApi';
+    import MarketSearchBar from './MarketSearchBar.svelte';
 
     type MarketListing = {
         quality: 'HQ' | 'NQ';
@@ -52,23 +53,31 @@
         }
     }
 
-    async function searchItemByName() {
+    async function searchItemByName(): Promise<void> {
         error = '';
         itemResults = [];
 
-        if(!itemSearch.trim()) {
+        if (!itemSearch.trim()) {
             return;
         }
 
         searchingItems = true;
 
-        try{
+        try {
             itemResults = await searchItems(itemSearch);
-        } catch(err) {
-            error = 'could not search item';
+        } catch (err) {
+            error = 'Could not search item.';
         } finally {
             searchingItems = false;
         }
+    }
+
+    async function selectItem(item: ItemSearchResult): Promise<void> {
+        itemID = String(item.id);
+        itemSearch = item.name;
+        itemResults = [];
+
+        await loadMarketData();
     }
 
     onMount(async () => {
@@ -104,33 +113,13 @@
                 <option>Balmung</option>
             </select> 
 
-            <input 
-                class="rounded-xl border border-stone-300 px-4 py-3"
-                placeholder="Search Item"
-                bind:value={itemSearch}
+            <MarketSearchBar 
+                bind:itemSearch
+                {itemResults}
+                {searchingItems}
+                onSearch={searchItemByName}
+                onSelect={selectItem}
             />
-            <button class="rounded-lg border border-stone-300 px-3 py-2 text-sm" onclick={searchItemByName}> 
-                Search
-            </button>
-
-            {#if searchingItems}
-                <p>Searching Items</p>
-            {:else if itemResults.length > 0}
-                <div class="max-h-64 overflow-y-auto rounded-xl border border-stone-200 bg-white">
-                    {#each itemResults as item }
-                        <button class="block w-full px-4 py-2 text-left hover:bg-stone-100"
-                            onclick={() => {
-                                itemID = String(item.id);
-                                itemSearch = item.name;
-                                itemResults = [];
-                                loadMarketData();
-                            }}
-                            >
-                            {item.name}
-                            </button>
-                    {/each}
-                </div>
-            {/if}
         </div>
         
 
