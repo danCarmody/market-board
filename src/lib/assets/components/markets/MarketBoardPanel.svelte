@@ -3,6 +3,7 @@
     import {getMarketListings} from '$lib/api/universalis';
     import {searchItems, type ItemSearchResult} from '$lib/api/itemSearchApi';
     import MarketSearchBar from './MarketSearchBar.svelte';
+    import MarketStats from './MarketStats.svelte';
 
     type MarketListing = {
         quality: 'HQ' | 'NQ';
@@ -123,23 +124,11 @@
         </div>
         
 
-        <div class="grid gap-3 md:grid-cols-3">
-            <div class="rounded-xl bg-stone-100 p-4">
-                <p class="text-sm text-stone-600">Lowest Price</p>
-                <p class="text-2xl font-bold">{lowestPrice.toString()} gil</p>
-            </div>
-        
-            <div class="rounded-xl bg-stone-100 p-4">
-                <p class="text-sm text-stone-600">Total Quantity</p>
-                <p class="text-2xl font-bold">{totalQuantity.toString()}</p>
-            </div>
-            
-            <div class="rounded-xl bg-stone-100 p-4">
-                <p class="text-sm text-stone-600">Total High Quality</p>
-                <p class="text-2xl font-bold">{hqCount.toString()}</p>
-            </div>
-        </div>
-
+        <MarketStats 
+            {lowestPrice}
+            {totalQuantity}
+            {hqCount}
+        />
         
         <p>Debug loading: {loading ? 'true' : 'false'}</p>
         {#if loading}
