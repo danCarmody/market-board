@@ -97,6 +97,14 @@
     <div class="space-y-5 p-5">
         <WorldSelector bind:selectWorld />
 
+         <MarketSearchBar 
+                bind:itemSearch
+                {itemResults}
+                {searchingItems}
+                onSearch={searchItemByName}
+                onSelect={selectItem}
+            />
+
         <MarketStats 
             {lowestPrice}
             {totalQuantity}
