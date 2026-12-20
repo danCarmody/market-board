@@ -5,11 +5,12 @@
     import MarketSearchBar from './MarketSearchBar.svelte';
     import MarketStats from './MarketStats.svelte';
     import MarketListingsTable from './MarketListingsTable.svelte';
+    import WorldSelector from './WorldSelector.svelte';
     
     import type { MarketListing} from '$lib/types/market';
 
     let listings = $state<MarketListing[]>([]);
-    let selectWorld = $state('Balmung');
+    let selectWorld = $state('Leviathan');
     let itemID = $state('2');
     let loading = $state(true);
     let error = $state('');
@@ -94,30 +95,7 @@
     </header>
 
     <div class="space-y-5 p-5">
-        <div class="grid gap-3 md:grid-cols-3">
-            <!--Replaced with api call, retireving dataceneters-->
-            <select class="rounded-xl border border-stone-300 px-4 py-3">
-                <option>Aether</option>
-                <option>Crystal</option>
-                <option>Primal</option>
-            </select>
-
-            <!--Replaced with api call, retireving that datacenters servers-->
-            <select class="rounded-xl border border-stone-300 px-4 py-3">
-                <option>Gilgamesh</option>
-                <option>Cactuar</option>
-                <option>Balmung</option>
-            </select> 
-
-            <MarketSearchBar 
-                bind:itemSearch
-                {itemResults}
-                {searchingItems}
-                onSearch={searchItemByName}
-                onSelect={selectItem}
-            />
-        </div>
-        
+        <WorldSelector bind:selectWorld />
 
         <MarketStats 
             {lowestPrice}
