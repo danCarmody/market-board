@@ -1,18 +1,16 @@
 <script lang="ts">
     import {onMount} from 'svelte';
     import {getMarketListings} from '$lib/api/universalis';
-    import {searchItems, type ItemSearchResult} from '$lib/api/xivapi';
-
-    type MarketListing = {
-        quality: 'HQ' | 'NQ';
-        price: number;
-        quantity: number;
-        total: number;
-        updated: number;
-    };
+    import {searchItems, type ItemSearchResult} from '$lib/api/itemSearchApi';
+    import MarketSearchBar from './MarketSearchBar.svelte';
+    import MarketStats from './MarketStats.svelte';
+    import MarketListingsTable from './MarketListingsTable.svelte';
+    import WorldSelector from './WorldSelector.svelte';
+    
+    import type { MarketListing} from '$lib/types/market';
 
     let listings = $state<MarketListing[]>([]);
-    let selectWorld = $state('Balmung');
+    let selectWorld = $state('Leviathan');
     let itemID = $state('2');
     let loading = $state(true);
     let error = $state('');
@@ -52,23 +50,31 @@
         }
     }
 
-    async function searchItemByName() {
+    async function searchItemByName(): Promise<void> {
         error = '';
         itemResults = [];
 
-        if(!itemSearch.trim()) {
+        if (!itemSearch.trim()) {
             return;
         }
 
         searchingItems = true;
 
-        try{
+        try {
             itemResults = await searchItems(itemSearch);
-        } catch(err) {
-            error = 'could not search item';
+        } catch (err) {
+            error = 'Could not search item.';
         } finally {
             searchingItems = false;
         }
+    }
+
+    async function selectItem(item: ItemSearchResult): Promise<void> {
+        itemID = String(item.id);
+        itemSearch = item.name;
+        itemResults = [];
+
+        await loadMarketData();
     }
 
     onMount(async () => {
@@ -89,68 +95,21 @@
     </header>
 
     <div class="space-y-5 p-5">
-        <div class="grid gap-3 md:grid-cols-3">
-            <!--Replaced with api call, retireving dataceneters-->
-            <select class="rounded-xl border border-stone-300 px-4 py-3">
-                <option>Aether</option>
-                <option>Crystal</option>
-                <option>Primal</option>
-            </select>
+        <WorldSelector bind:selectWorld />
 
-            <!--Replaced with api call, retireving that datacenters servers-->
-            <select class="rounded-xl border border-stone-300 px-4 py-3">
-                <option>Gilgamesh</option>
-                <option>Cactuar</option>
-                <option>Balmung</option>
-            </select> 
-
-            <input 
-                class="rounded-xl border border-stone-300 px-4 py-3"
-                placeholder="Search Item"
-                bind:value={itemSearch}
+         <MarketSearchBar 
+                bind:itemSearch
+                {itemResults}
+                {searchingItems}
+                onSearch={searchItemByName}
+                onSelect={selectItem}
             />
-            <button class="rounded-lg border border-stone-300 px-3 py-2 text-sm" onclick={searchItemByName}> 
-                Search
-            </button>
 
-            {#if searchingItems}
-                <p>Searching Items</p>
-            {:else if itemResults.length > 0}
-                <div class="max-h-64 overflow-y-auto rounded-xl border border-stone-200 bg-white">
-                    {#each itemResults as item }
-                        <button class="block w-full px-4 py-2 text-left hover:bg-stone-100"
-                            onclick={() => {
-                                itemID = String(item.row_id);
-                                itemSearch = item.fields.Name;
-                                itemResults = [];
-                                loadMarketData();
-                            }}
-                            >
-                            {item.fields.Name}
-                            </button>
-                    {/each}
-                </div>
-            {/if}
-        </div>
-        
-
-        <div class="grid gap-3 md:grid-cols-3">
-            <div class="rounded-xl bg-stone-100 p-4">
-                <p class="text-sm text-stone-600">Lowest Price</p>
-                <p class="text-2xl font-bold">{lowestPrice.toString()} gil</p>
-            </div>
-        
-            <div class="rounded-xl bg-stone-100 p-4">
-                <p class="text-sm text-stone-600">Total Quantity</p>
-                <p class="text-2xl font-bold">{totalQuantity.toString()}</p>
-            </div>
-            
-            <div class="rounded-xl bg-stone-100 p-4">
-                <p class="text-sm text-stone-600">Total High Quality</p>
-                <p class="text-2xl font-bold">{hqCount.toString()}</p>
-            </div>
-        </div>
-
+        <MarketStats 
+            {lowestPrice}
+            {totalQuantity}
+            {hqCount}
+        />
         
         <p>Debug loading: {loading ? 'true' : 'false'}</p>
         {#if loading}
@@ -158,20 +117,7 @@
         {:else if error}
             <p class="text-red-500">{error}</p>
         {:else}
-            <div>
-                <h2 class="mb-3 font-bold text-stone-800">Price Listings</h2>
-
-                <div class="divide-y divide-stone-200">
-                    {#each listings as listing}
-                    <div class="grid grid-cols-4 gap-3 py-3">
-                        <p>{listing.quality}</p>
-                        <p>{listing.price.toLocaleString()} gil</p>
-                        <p>{listing.quantity}</p>
-                        <p>{listing.total.toLocaleString()} gil</p>
-                    </div>
-                    {/each}
-                </div>
-            </div>
+            <MarketListingsTable {listings} />
         {/if}
 
     </div>
