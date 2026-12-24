@@ -2,21 +2,13 @@
 Companion app for FFXIV that looks at relevant data associate with the market board feature.
 
 # Current Goals:
-## Decoupling:
 
--> Decouple the frontend from external APIs </br>
--> Build a Spring Boot service layer </br>
--> Connect Svelte to Spring boot </br>
--> Create a PostgreSQL database </br>
--> Clean up backend logic </br>
-
-## Testing: 
-
-## Automation:
-
-# Run instructions:
-
-## Developing
+## 1) implementing a dynamic world selection feature
+## 2) revamp search bar
+## 3) Market filtering
+## 4) Market Listing Enhancement
+## 5) Stats and analytics
+## 6) reliability and UX
 
 Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
 
